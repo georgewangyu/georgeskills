@@ -107,6 +107,25 @@ to old comments or run retrospective sends without a separate authorized,
 eligible recipient plan. Repeated comments may not retrigger. A preview or
 saved draft is not proof of delivery or live status.
 
+### Public reply readback for Instagram comment campaigns
+
+Resolve the intended public-reply setting from the approved campaign or creator
+profile before inspecting the new flow. On the exact campaign, inspect the
+separate “reply to their comments under the post” switch in Edit. If enabled,
+verify its nonblank reply variants against the approved copy. After saving,
+reopen the campaign and read back the stored switch and variants. Repeat after
+changing targeting or binding the published Reel. A live badge, a comments
+preview, and successful DMs can each coexist with public replies turned off.
+
+In the private JSON release receipt, under `manychat.public_reply`, record
+`saved_enabled` as a boolean and `saved_replies` as the observed strings when
+enabled. Keep this evidence alongside the exact campaign and targeting readback.
+Run `python3 <skill-dir>/scripts/check_public_reply.py <receipt.json> --expected on`
+(or `off` for an intentionally DM-only campaign). Derive the expected value from
+the approved setup. A failed check or inaccessible saved setting leaves campaign
+readiness unverified. Repair within existing authorization, save, and recheck.
+This check verifies recorded configuration. Delivery requires a separate observation.
+
 ## API execution and recovery
 
 Use an existing authorized account API token via secure runtime configuration;

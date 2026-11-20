@@ -124,6 +124,10 @@ Record resource URL, keyword, account/channel, provider overlap, campaign ID,
 target post and truthful draft/live/delivery state in the private release
 receipt. Preview and activation are separate from delivery proof.
 
+For Instagram ManyChat campaigns, complete the public reply readback and run the
+receipt check in `manychat-automation-ops` at readiness and again after exact
+post binding. Record upload success separately if the campaign check is open.
+
 ## Route Selection
 
 Use the profile's primary route. A fallback does not become the new default

@@ -69,6 +69,11 @@ A local recipe, preview, saved draft, active campaign and successful delivery
 are distinct states. No recipient test or send occurs without authorization.
 For a post without a resource CTA, mark this lane not applicable.
 
+For an Instagram comment campaign, run the public reply readback and receipt
+check in `manychat-automation-ops` before calling the setup ready. Repeat on
+the live campaign after binding the exact post. A missing or mismatched public
+reply keeps that campaign check open even when the Reel has published.
+
 ## Authorized pre-post activation
 
 When the creator approves the reviewed resource offer and explicitly asks to
