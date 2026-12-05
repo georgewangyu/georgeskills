@@ -120,9 +120,11 @@ preview, and successful DMs can each coexist with public replies turned off.
 In the private JSON release receipt, under `manychat.public_reply`, record
 `saved_enabled` as a boolean and `saved_replies` as the observed strings when
 enabled. Keep this evidence alongside the exact campaign and targeting readback.
-Run `python3 <skill-dir>/scripts/check_public_reply.py <receipt.json> --expected on`
-(or `off` for an intentionally DM-only campaign). Derive the expected value from
-the approved setup. A failed check or inaccessible saved setting leaves campaign
+For enabled public replies, write the exact approved variants in their approved
+order to a separate private JSON array file sourced from the approved campaign
+brief. Run `python3 <skill-dir>/scripts/check_public_reply.py <receipt.json> --expected on --approved-replies <approved-replies.json>`.
+For intentionally DM-only campaigns use `--expected off` without an approved copy file.
+A failed check or inaccessible saved setting leaves campaign
 readiness unverified. Repair within existing authorization, save, and recheck.
 This check verifies recorded configuration. Delivery requires a separate observation.
 
