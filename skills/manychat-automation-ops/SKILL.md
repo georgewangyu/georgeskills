@@ -74,6 +74,9 @@ state without inventing a new DM campaign.
   user-controlled browser unless a current official endpoint explicitly
   supports the exact operation.
 - For dashboard actions use `mcp__cua_repl.js` and its documented `cua` APIs.
+  Before opening or borrowing browser tabs, follow the
+  [task-owned tab lifecycle](../social-screen-control-ops/references/browser-tab-lifecycle.md)
+  through the final checkpoint.
   Initialize with a single discovery/selection call and read the returned
   documentation. Prefer the user's requested browser or existing signed-in
   session; otherwise follow the environment's browser default. For this

@@ -39,6 +39,10 @@ supply publishing authorization.
 
 ## Workflow
 
+Before opening or borrowing a browser tab, read the
+[task-owned tab lifecycle](references/browser-tab-lifecycle.md). Apply it
+through the final checkpoint.
+
 1. Use the installed supported Computer Use surface. When `cua_repl` is
    available, follow its first-call rule and read the Computer Use API and
    confirmation-policy documentation returned by that call before continuing.
@@ -57,7 +61,8 @@ supply publishing authorization.
    - profile handle/name/bio/counts when visible
    - visible post/Reel/video titles, captions, creator handles, timestamps, and engagement counts
    - blockers such as login prompts, captcha, rate limits, region blocks, or unavailable media
-8. Stop when the requested sample is complete or when the page requires a disallowed action.
+8. When the requested sample is complete or blocked, finish the tab lifecycle
+   checkpoint within the current Computer Use rules.
 
 ## Output Contract
 
@@ -67,6 +72,7 @@ Return:
 - whether the local browser appeared logged in
 - visible metadata captured
 - actions taken and actions intentionally avoided
+- confirmed tab cleanup and tabs retained or left unverified, with reasons
 - blockers, confidence, and recommended next path
 
 ## Guardrails
