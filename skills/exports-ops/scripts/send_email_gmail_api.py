@@ -3,7 +3,11 @@
 Send Gmail messages for configured accounts using Gmail API.
 
 Only accounts explicitly configured with allow_send=true may send.
-The default behavior appends the configured assistant disclosure footer.
+Every send must state its sender voice; there is no default:
+  --voice owner      the account owner is speaking; no footer is appended.
+  --voice assistant  an assistant is speaking; the configured
+                     assistant_signature disclosure footer is appended.
+--no-signature is an alias for --voice owner.
 """
 
 from __future__ import annotations
@@ -37,6 +41,11 @@ from export_emails_gmail_api import load_accounts
 
 
 THREAD_LOCAL = threading.local()
+VOICES = ("owner", "assistant")
+VOICE_REQUIRED = (
+    "Sender voice is required: pass --voice owner (no assistant footer) "
+    "or --voice assistant (appends the configured assistant disclosure footer)."
+)
 
 
 def find_account(email: str):
@@ -52,6 +61,15 @@ def build_body(body: str, assistant_signature: str | None, append_signature: boo
         if assistant_signature not in body:
             body = f"{body}\n\n---\n{assistant_signature}"
     return body + "\n"
+
+
+def resolve_voice(voice: str | None, no_signature: bool) -> str | None:
+    """Return the voice the flags state, or None when they state none."""
+    if no_signature:
+        if voice == "assistant":
+            raise ValueError("--no-signature conflicts with --voice assistant; pass only one voice.")
+        return "owner"
+    return voice
 
 
 def slugify(value: str) -> str:
@@ -429,7 +447,7 @@ def run_batch_send(
     skip_sent: bool,
     cc: str | None,
     attachments: list[Path],
-    append_signature: bool,
+    voice: str | None,
 ) -> int:
     if max_workers < 1:
         raise ValueError("--max-workers must be at least 1")
@@ -488,6 +506,28 @@ def run_batch_send(
             continue
         pending.append((index, row))
 
+    # Every row that would send needs a voice, from its own voice column or the
+    # flag; refuse the whole batch before any send if one is missing or unclear.
+    row_voices: dict[int, str] = {}
+    voice_errors: list[str] = []
+    for index, row in pending:
+        row_voice = (row.get("voice") or "").strip().lower()
+        if row_voice and row_voice not in VOICES:
+            voice_errors.append(f"{row['lead_id']}: unknown voice {row_voice!r}")
+        elif row_voice and voice and row_voice != voice:
+            voice_errors.append(f"{row['lead_id']}: row voice {row_voice!r} conflicts with --voice {voice}")
+        elif not (row_voice or voice):
+            voice_errors.append(f"{row['lead_id']}: no voice")
+        else:
+            row_voices[index] = row_voice or voice
+    if voice_errors:
+        print(
+            f"{VOICE_REQUIRED} Batch mode also accepts a per-row voice column.\n"
+            "Refusing the whole batch; nothing was sent:\n  " + "\n  ".join(voice_errors),
+            file=sys.stderr,
+        )
+        return 1
+
     if log_path:
         log_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -525,7 +565,7 @@ def run_batch_send(
                 print(f"FAILED {row['lead_id']} -> {to}: {error}", file=sys.stderr)
             write_rows_atomic(output_csv, fieldnames, rows)
 
-    def worker(row: dict[str, str]) -> None:
+    def worker(index: int, row: dict[str, str]) -> None:
         with sends_settled:
             if stopping.is_set():
                 return
@@ -537,7 +577,7 @@ def run_batch_send(
                 account.email,
                 row[to_column].strip(),
                 row[subject_column].strip(),
-                build_body(row[body_column], account.assistant_signature, append_signature),
+                build_body(row[body_column], account.assistant_signature, row_voices[index] == "assistant"),
                 cc=cc,
                 attachments=attachments,
             )
@@ -553,7 +593,7 @@ def run_batch_send(
 
     executor = ThreadPoolExecutor(max_workers=max_workers)
     try:
-        for future in as_completed([executor.submit(worker, row) for _, row in pending]):
+        for future in as_completed([executor.submit(worker, index, row) for index, row in pending]):
             future.result()
     except BaseException:
         # Ctrl-C can land mid-submit, before the executor tracks every thread,
@@ -595,9 +635,14 @@ def main() -> int:
     parser.add_argument("--preview-dir", help="Directory to write .eml and .html preview artifacts")
     parser.add_argument("--preview-only", action="store_true", help="Generate preview artifacts without sending")
     parser.add_argument(
+        "--voice",
+        choices=VOICES,
+        help="Required sender voice: owner (no footer) or assistant (appends the assistant disclosure footer)",
+    )
+    parser.add_argument(
         "--no-signature",
         action="store_true",
-        help="Do not append assistant disclosure footer. Use only when George explicitly requests no signature.",
+        help="Alias for --voice owner",
     )
     parser.add_argument("--auth-only", action="store_true", help="Only run OAuth/auth verification and save token")
     parser.add_argument("--reauth", action="store_true", help="Delete the existing token for this account first")
@@ -616,6 +661,11 @@ def main() -> int:
         help="Send rows even if their send_status is already sent/delivered/replied",
     )
     args = parser.parse_args()
+    try:
+        voice = resolve_voice(args.voice, args.no_signature)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
     account = find_account(args.account)
     if account is None:
@@ -624,12 +674,6 @@ def main() -> int:
     if not account.allow_send:
         print(f"Account is not send-enabled: {account.email}", file=sys.stderr)
         return 1
-    if args.no_signature and account.assistant_signature:
-        print(
-            f"WARNING: sending from {account.email} without the configured assistant disclosure footer.",
-            file=sys.stderr,
-        )
-
     if args.reauth and account.token_file.exists():
         account.token_file.unlink()
         print(f"Deleted existing token for {account.email}; re-authentication required.")
@@ -664,7 +708,7 @@ def main() -> int:
             skip_sent=not args.resend,
             cc=args.cc,
             attachments=[Path(path).expanduser().resolve() for path in args.attach],
-            append_signature=not args.no_signature,
+            voice=voice,
         )
 
     if args.reply_to_message_id and args.reply_to_export:
@@ -674,11 +718,15 @@ def main() -> int:
         print("--to, one of --body/--body-file, and either --subject or reply context are required unless --auth-only is used.", file=sys.stderr)
         return 1
 
+    if voice is None:
+        print(VOICE_REQUIRED, file=sys.stderr)
+        return 2
+
     body = args.body
     if args.body_file:
         body = Path(args.body_file).read_text(encoding="utf-8")
 
-    body = build_body(body, account.assistant_signature, not args.no_signature)
+    body = build_body(body, account.assistant_signature, voice == "assistant")
     attachments = [Path(path).expanduser().resolve() for path in args.attach]
 
     creds = account.get_credentials()

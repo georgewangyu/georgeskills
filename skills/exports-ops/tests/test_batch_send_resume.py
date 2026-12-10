@@ -64,7 +64,7 @@ def run(batch: Path, gmail: FakeGmail, log: Path | None = None, output: Path | N
         return sender.run_batch_send(
             account=ACCOUNT, batch_csv=batch, output_csv=output or batch, log_path=log,
             to_column="contact_email", subject_column="draft_subject", body_column="draft_body",
-            max_workers=max_workers, skip_sent=True, cc=None, attachments=[], append_signature=False,
+            max_workers=max_workers, skip_sent=True, cc=None, attachments=[], voice="owner",
         )
 
 
