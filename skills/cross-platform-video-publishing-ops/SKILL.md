@@ -279,6 +279,23 @@ routes and are not assigned the same collaborator automatically.
 Re-check the current [Meta media-container reference](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/media/)
 before using a new publishing feature. Stories do not support collaborators.
 
+## Instagram branded content
+
+Verify the native Paid Partnership label requirement and its timing for the
+exact account and media. A standing creator preference in the injected profile
+to apply the label after publication settles who applies it. Use the configured
+official publishing route without asking again when the manual edit path is
+verified and platform rules, partner approval, and the agreement allow that
+timing. If the label is required at publication, verify the configured route
+can set it before proceeding. Check any separately required in-video or caption
+disclosure against the approved asset and copy.
+
+After publishing through the permitted manual-label route, return the exact
+Reel permalink and the required partner, if any. Record the label as pending
+until the saved label and any required partner are verified. Meta describes
+publication-time API support and the manual edit path in its
+[Instagram API changelog](https://developers.facebook.com/documentation/instagram-platform/changelog#april-22-2026).
+
 ## Browser Control
 
 Use the approved creator-controlled browser surface. Reuse an existing signed-
