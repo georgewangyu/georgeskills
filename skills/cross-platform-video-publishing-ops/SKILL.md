@@ -293,8 +293,10 @@ disclosure against the approved asset and copy.
 After publishing through the permitted manual-label route, return the exact
 Reel permalink and the required partner, if any. Record the label as pending
 until the saved label and any required partner are verified. Meta describes
-publication-time API support and the manual edit path in its
+the manual post-publication label in its
 [Instagram API changelog](https://developers.facebook.com/documentation/instagram-platform/changelog#april-22-2026).
+The [Content Publishing API guide](https://developers.facebook.com/documentation/instagram-platform/content-publishing#partnership-ads-label)
+limits the publish-time label parameters to Instagram API with Facebook Login.
 
 ## Browser Control
 
