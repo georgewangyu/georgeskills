@@ -25,4 +25,12 @@ fi
   "import platform, mlx, mlx_whisper; assert platform.machine() == 'arm64', platform.machine(); print('MLX runtime: native arm64', mlx_whisper.__version__)"
 
 export HF_HOME
-exec "$runtime_python" "$script_dir/mlx_transcriber.py" "$@"
+command=("$runtime_python" "$script_dir/mlx_transcriber.py" "$@")
+if [[ -n "${MLX_WHISPER_GUARD:-}" ]]; then
+  if [[ ! -x "$MLX_WHISPER_GUARD" ]]; then
+    print -u2 "MLX_WHISPER_GUARD is not an executable file: $MLX_WHISPER_GUARD"
+    exit 2
+  fi
+  command=("$MLX_WHISPER_GUARD" -- "${command[@]}")
+fi
+exec "${command[@]}"

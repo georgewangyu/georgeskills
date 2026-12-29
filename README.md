@@ -280,6 +280,9 @@ Record `MLX_WHISPER_RUNTIME` and `HF_HOME` in
 `scripts/transcription/run_mlx_transcriber.sh`. Requires native ARM64 Python;
 do not use an x86_64 uv-managed interpreter on Apple Silicon.
 
+If the machine has a program that queues heavy jobs, set `MLX_WHISPER_GUARD` in
+the same file to its path. The transcriber then runs as `<program> -- <command>`.
+
 ---
 
 ## Adding a New Skill
